@@ -16499,11 +16499,7 @@ function playMayor() {
 
 //sitecatalyst
 function sendStatPoint(statString) {
-    if (allowCookies && doTrack) {
-        flashEventFunction(statString + "_" + language, '', '', '');
-    } else {
-        //console.log("no track "+statString);
-    }
+    // Analytics and remote tracking are intentionally disabled for the static client build.
 }
 
 
