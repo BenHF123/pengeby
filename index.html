@@ -100,6 +100,12 @@
         var s_account = "dbgmoneyville";
         //]]>
     </script>
+    <div id="cookieDisclaimer" role="dialog" aria-labelledby="cookieDisclaimerTitle" aria-describedby="cookieDisclaimerText" style="display: none;">
+        <p id="cookieDisclaimerTitle"><strong>Gem din profil?</strong></p>
+        <p id="cookieDisclaimerText">Vælg om Pengeby må gemme din profil og dine fremskridt lokalt i denne browser. Data deles ikke med en server.</p>
+        <button type="button" onclick="acceptCookies();">Gem på denne enhed</button>
+        <button type="button" onclick="rejectCookies();">Spil uden at gemme</button>
+    </div>
     <!--[if lte IE 9]>
     <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
   <![endif]-->
@@ -117,14 +123,10 @@
         <div id="frontpage">
           <div id="maintenance">
             <div id="maintenance-close" onclick="closeMaintenance();">Luk X</div>
-    <b>Vi har opdateret Pengeby</b><br>
-    Det betyder, at brugerprofilerne er fjernet.<br>
-    <br>
-Fremover vil din profil ikke automatisk blive gemt i spillet, og du skal derfor oprette en ny profil, når du spiller Pengeby. <br>
-<br>
-Bemærk: Pengeby vil altid huske den sidst spillede profil, så hvis du altid spiller på samme device og ikke deler spillet med andre, vil Pengeby huske dig.<br>
-<br>
-Har du nogle spørgsmål, er du altid velkommen til at kontakte Pengebysupport@danskebank.dk<br>
+            <b>Velkommen til Pengeby</b><br>
+            Tidligere brugerprofiler er ikke længere tilgængelige. Du kan oprette en ny profil og vælge, om den skal gemmes lokalt i denne browser.<br>
+            <br>
+            Profiler gemmes kun på denne enhed og deles ikke med en server.
       </div>
             <div id="forside-content">
                 <img class="forside-bg" src="wp-content/themes/pengeby2018/img/forside.jpg" />
