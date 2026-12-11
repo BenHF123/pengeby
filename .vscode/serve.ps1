@@ -36,95 +36,9 @@ if ($OpenBrowser) {
     }
 }
 
-$listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://localhost:8080/")
-
-$contentTypes = @{
-    ".css"  = "text/css; charset=utf-8"
-    ".html" = "text/html; charset=utf-8"
-    ".js"   = "application/javascript; charset=utf-8"
-    ".json" = "application/json; charset=utf-8"
-    ".jpg"  = "image/jpeg"
-    ".jpeg" = "image/jpeg"
-    ".mp3"  = "audio/mpeg"
-    ".mp4"  = "video/mp4"
-    ".png"  = "image/png"
-    ".svg"  = "image/svg+xml"
-    ".wav"  = "audio/wav"
-    ".webp" = "image/webp"
-}
-
 Write-Output "Starting Pengeby server..."
-$listener.Start()
-Write-Output "Pengeby server ready at http://localhost:8080"
-if ($OpenBrowser) {
-    Start-Process "http://localhost:8080"
+if ($null -eq ("PengebyHttpServer" -as [type])) {
+    Add-Type -Path (Join-Path $PSScriptRoot "PengebyHttpServer.cs")
 }
 
-try {
-    while ($listener.IsListening) {
-        $context = $listener.GetContext()
-        $response = $context.Response
-
-        try {
-            if ($context.Request.HttpMethod -ne "GET" -and $context.Request.HttpMethod -ne "HEAD") {
-                $response.StatusCode = 405
-                $response.Headers.Add("Allow", "GET, HEAD")
-                continue
-            }
-
-            $relativePath = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart("/"))
-            if ([string]::IsNullOrWhiteSpace($relativePath)) {
-                $relativePath = "index.html"
-            }
-
-            $filePath = [IO.Path]::GetFullPath((Join-Path $root $relativePath.Replace("/", [IO.Path]::DirectorySeparatorChar)))
-            if (-not $filePath.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-                $response.StatusCode = 404
-                continue
-            }
-
-            if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
-                $response.StatusCode = 404
-                continue
-            }
-
-            $extension = [IO.Path]::GetExtension($filePath).ToLowerInvariant()
-            if ($contentTypes.ContainsKey($extension)) {
-                $response.ContentType = $contentTypes[$extension]
-            } else {
-                $response.ContentType = "application/octet-stream"
-            }
-
-            $file = [IO.File]::OpenRead($filePath)
-            try {
-                $response.ContentLength64 = $file.Length
-                if ($context.Request.HttpMethod -eq "GET") {
-                    $file.CopyTo($response.OutputStream)
-                }
-            } finally {
-                $file.Dispose()
-            }
-        } catch {
-            $exception = $_.Exception
-            $clientDisconnected = $false
-            while ($null -ne $exception) {
-                if ($exception -is [System.Net.HttpListenerException] -and $exception.ErrorCode -in @(64, 995, 1236)) {
-                    $clientDisconnected = $true
-                    break
-                }
-                $exception = $exception.InnerException
-            }
-
-            if (-not $clientDisconnected) {
-                $response.StatusCode = 500
-                Write-Warning ("Request failed: " + $_.Exception.Message)
-            }
-        } finally {
-            $response.Close()
-        }
-    }
-} finally {
-    $listener.Stop()
-    $listener.Close()
-}
+[PengebyHttpServer]::Run($root, [bool]$OpenBrowser)
